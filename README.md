@@ -11,5 +11,4 @@ and pickup. In Phase 2, the physical prototype used an RFID card tap to
 trigger simulated payment approval. It did not deduct an account balance.
 A blue button represented the drawer opening and closing.
 
-Phase 3 described how an operator would drive Vendigo to a requested
-location over Wi-Fi. That travel workflow was designed but not demonstrated.
+Phase 3 documented the design for operator-controlled travel over Wi-Fi, including location requests, arrival confirmation, and obstacle stopping. The team did not demonstrate this workflow.
