@@ -1,6 +1,7 @@
 # Team5-M40-Vendigo
-FIU | ISM6106 — Systems Analysis  
-Platform: Raspberry Pi Pico 2 W with MicroPython
+ISM6106 - Systems Design and Implementation - Fall 2026
+Team Name: M4O (Mary, Mindy, Michele, Mar, Olga)
+Hardware Platform: Raspberry Pi Pico 2 W with MicroPython
 
 ## Project Overview
 
