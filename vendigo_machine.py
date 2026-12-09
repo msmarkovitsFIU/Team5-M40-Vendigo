@@ -48,6 +48,7 @@ class MobileVendingMachine:
         buzzer,
         simulatePayment=True,
     ):
+        """Connect the machine to its inventory, payment service, drawers, and controls."""
         self.inventory = inventory
         self.paymentService = paymentService
         self.rfidReader = None
@@ -107,6 +108,7 @@ class MobileVendingMachine:
         self.updateLEDStatus()
 
     def _getSelectedProduct(self):
+        """Return the selected product, or None if inventory is empty."""
         if not self.inventory.products:
             return None
         if self.selectedIndex < 0 or self.selectedIndex >= len(self.inventory.products):
@@ -114,6 +116,7 @@ class MobileVendingMachine:
         return self.inventory.products[self.selectedIndex]
 
     def _getDrawerForProduct(self, product):
+        """Find the product's assigned drawer, falling back to the first available drawer."""
         if product is not None:
             for drawer in self.drawers:
                 if drawer.drawerId == product.drawerId:
@@ -121,24 +124,28 @@ class MobileVendingMachine:
         return self.drawers[0] if self.drawers else None
 
     def _getActiveDrawer(self):
+        """Return the drawer for the pending order or current selection."""
         if self.pendingOrder is not None:
             product = self.inventory.findProduct(self.pendingOrder.productId)
             return self._getDrawerForProduct(product)
         return self._getDrawerForProduct(self._getSelectedProduct())
 
     def _showTemporaryStatus(self, line1, line2, durationMs=1200):
+        """Display a two-line message and record when it should expire."""
         self._statusMessage = (line1, line2)
         self._statusUntilMs = time.ticks_add(time.ticks_ms(), durationMs)
         self.lcd.displayLine1(line1)
         self.lcd.displayLine2(line2)
 
     def _clearTemporaryStatusIfExpired(self):
+        """Restore the regular display when the temporary message expires."""
         if self._statusMessage is not None:
             if time.ticks_diff(time.ticks_ms(), self._statusUntilMs) >= 0:
                 self._statusMessage = None
                 self.updateDisplay()
 
     def _knobIndexFromAdc(self, raw_value):
+        """Map the knob's ADC reading to a product index."""
         count = len(self.inventory.products)
         if count <= 1:
             return 0
@@ -159,12 +166,14 @@ class MobileVendingMachine:
         return candidate
 
     def setState(self, state):
+        """Set a new machine state and record when it was entered."""
         if self.state != state:
             self.state = state
             self.stateEnteredMs = time.ticks_ms()
             print(f"[STATE] -> {self.state}")
 
     def setShoppingState(self, shoppingState):
+        """Set a new shopping state, reset its timer, and clear temporary status."""
         if self.shoppingState != shoppingState:
             self.shoppingState = shoppingState
             self.stateEnteredMs = time.ticks_ms()
@@ -172,6 +181,7 @@ class MobileVendingMachine:
             print(f"[SHOPPING] -> {self.shoppingState}")
 
     def allDrawersSecured(self):
+        """Return whether all drawers are secured."""
         for drawer in self.drawers:
             if not drawer.isSecured():
                 return False

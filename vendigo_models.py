@@ -9,6 +9,7 @@ class Product:
     """Represents a vendable item assigned to a drawer."""
 
     def __init__(self, productId, name, lcdLabel, priceCents, stock, drawerId=1):
+        """Initialize a product's identifiers, price, stock, and assigned drawer."""
         self.productId = productId
         self.name = name
         self.lcdLabel = lcdLabel
@@ -63,6 +64,7 @@ class Inventory:
     """Manages the catalog of products and low-stock threshold."""
 
     def __init__(self, lowStockThreshold=2):
+        """Start an empty inventory with the given low-stock threshold."""
         self.products = []
         self.lowStockThreshold = lowStockThreshold
 
@@ -89,23 +91,27 @@ class Inventory:
         return product.reduceStock()
 
     def reserveProduct(self, productId):
+        """Reserve one unit of the requested product if available."""
         product = self.findProduct(productId)
         if product is None:
             return False
         return product.reserve()
 
     def releaseProduct(self, productId):
+        """Release a reservation for the requested product if it exists."""
         product = self.findProduct(productId)
         if product is not None:
             product.releaseReservation()
 
     def collectReservedProduct(self, productId):
+        """Collect one reserved unit of the requested product."""
         product = self.findProduct(productId)
         if product is None:
             return False
         return product.collectReserved()
 
     def restoreProduct(self, productId):
+        """Restore one unit to the stock of an existing product."""
         product = self.findProduct(productId)
         if product is None:
             return False
@@ -125,6 +131,7 @@ class Order:
         purchaseType="walkup",
         cardId=None,
     ):
+        """Initialize an order with its product, amount, and pickup details."""
         self.orderId = orderId
         self.productId = productId
         self.cardId = cardId
@@ -138,25 +145,32 @@ class Order:
         self.reversed = False
 
     def markPaid(self, paymentId):
+        """Record the payment identifier and mark the order paid."""
         self.paymentId = paymentId
         self.status = "PAID"
 
     def markCollected(self):
+        """Mark the order as collected after pickup."""
         self.status = "COLLECTED"
 
     def markCancelled(self):
+        """Mark the order as cancelled."""
         self.status = "CANCELLED"
 
     def markException(self):
+        """Mark the order as requiring exception handling."""
         self.status = "EXCEPTION"
 
     def markInventoryApplied(self):
+        """Record that the inventory adjustment has been applied."""
         self.inventoryApplied = True
 
     def markAccessGranted(self):
+        """Mark the order as having been granted drawer access."""
         self.status = "ACCESS_GRANTED"
 
     def markReversed(self):
+        """Flag the order as reversed and update its status."""
         self.reversed = True
         self.status = "REVERSED"
 
@@ -168,16 +182,19 @@ class PaymentService:
     """
 
     def __init__(self):
+        """Initialize empty account and processed-order records."""
         self.accounts = []
         self.processedOrders = {}
 
     def findAccount(self, cardId):
+        """Return the account for the given card ID, or None if not found."""
         for account in self.accounts:
             if account.cardId == cardId:
                 return account
         return None
 
     def getBalance(self, cardId):
+        """Return the account balance in cents, or None if the card is unknown."""
         account = self.findAccount(cardId)
         return account.balanceCents if account is not None else None
 
@@ -192,10 +209,12 @@ class PaymentService:
         return "APPROVED"
 
     def refund(self, orderId):
+        """Mark a known order as refunded and return whether it was found."""
         if orderId in self.processedOrders:
             self.processedOrders[orderId] = "REFUNDED"
             return True
         return False
 
     def lookupPayment(self, orderId):
+        """Return the recorded payment status or UNKNOWN if absent."""
         return self.processedOrders.get(orderId, "UNKNOWN")

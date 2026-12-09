@@ -26,6 +26,7 @@ class LCD:
     """UML LCD wrapper around PicoLibrary's LCDDisplay (16x2 I2C)."""
 
     def __init__(self, sda=0, scl=1, address=0x27, rows=2, columns=16):
+        """Configure the LCD and record its dimensions and I2C settings."""
         self.rows = rows
         self.columns = columns
         self._display = LCDDisplay(sda=sda, scl=scl)
@@ -59,6 +60,7 @@ class Button:
     """UML Button wrapper around PicoLibrary's Button with debounce and hold tracking."""
 
     def __init__(self, pin, name="Button", debounceMs=200, lowActive=True):
+        """Wrap the PicoLibrary button and initialize press tracking."""
         self.pin = pin
         self.name = name
         self.debounceMs = debounceMs
@@ -116,6 +118,7 @@ class LEDStrip:
         lowStockColor=YELLOW,
         outOfStockColor=RED,
     ):
+        """Configure the LED strip and its inventory status colors."""
         self.numLEDs = numLEDs
         self.brightness = brightness
         self.readyColor = readyColor
@@ -161,6 +164,7 @@ class Buzzer:
         errorFrequency=tones["A3"],
         durationMs=200,
     ):
+        """Configure the passive buzzer and its success and error tones."""
         self.successFrequency = successFrequency
         self.errorFrequency = errorFrequency
         self.durationMs = durationMs
@@ -186,6 +190,7 @@ class ServoLock:
     """UML ServoLock wrapper around PicoLibrary's Servo."""
 
     def __init__(self, pin=9, lockedAngle=0, unlockedAngle=90):
+        """Configure the drawer servo and its locked and unlocked angles."""
         self.lockedAngle = lockedAngle
         self.unlockedAngle = unlockedAngle
         self.commandedLocked = True
@@ -211,6 +216,7 @@ class Drawer:
     """One drawer interface: servo/switch in Wokwi, logical blue-button toggle on Pico."""
 
     def __init__(self, drawerId, servoLock, closedSwitch, settleMs=50, manualDemo=False):
+        """Initialize drawer tracking for the servo or manual demo mode."""
         self.drawerId = drawerId
         self.servoLock = servoLock
         self.closedSwitch = closedSwitch
@@ -226,6 +232,7 @@ class Drawer:
             raise ValueError("Servo mode requires a ServoLock")
 
     def unlock(self):
+        """Reset the pickup cycle and release the drawer lock."""
         self.openedSinceUnlock = False
         if self.manualDemo:
             self._locked = False
@@ -234,6 +241,7 @@ class Drawer:
         return True
 
     def _sampleSwitch(self):
+        """Sample and debounce the switch, updating the manual drawer state when applicable."""
         now = time.ticks_ms()
         reading = self.closedSwitch.isPressed()
         if reading != self._rawClosed:
@@ -247,21 +255,25 @@ class Drawer:
                     self.openedSinceUnlock = True
 
     def isClosed(self):
+        """Return whether the drawer is currently closed."""
         if self.manualDemo:
             return self._closed
         self._sampleSwitch()
         return self._stableClosed
 
     def update(self):
+        """Refresh drawer state and track opening during pickup."""
         if self.manualDemo:
             self._sampleSwitch()
         elif not self.servoLock.commandedLocked and not self.isClosed():
             self.openedSinceUnlock = True
 
     def pickupCycleComplete(self):
+        """Return whether the drawer has opened since unlocking and is now closed."""
         return self.openedSinceUnlock and self.isClosed()
 
     def lock(self):
+        """Lock a closed drawer and return whether the lock command succeeded."""
         if not self.isClosed():
             return False
         if self.manualDemo:
@@ -272,5 +284,6 @@ class Drawer:
         return True
 
     def isSecured(self):
+        """Return whether the drawer is both closed and marked locked."""
         locked = self._locked if self.manualDemo else self.servoLock.commandedLocked
         return self.isClosed() and locked

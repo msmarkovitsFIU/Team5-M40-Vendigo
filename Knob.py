@@ -32,6 +32,7 @@ class Knob:
     """UML Knob: reads the browsing potentiometer through an ADC pin."""
 
     def __init__(self, pin=26, minValue=0, maxValue=65535, samples=4, name="Knob"):
+        """Configure the ADC pin, input range, and sample count for the selection knob."""
         if pin not in _ADC_PINS:
             raise ValueError("Knob must be connected to an ADC pin (GP26, GP27 or GP28)")
         if maxValue <= minValue:
